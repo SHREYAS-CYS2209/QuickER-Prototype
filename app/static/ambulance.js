@@ -15,7 +15,9 @@ map.on("click", e => {
   document.getElementById("createBtn").disabled = false;
 });
 
-document.getElementById("createBtn").onclick = async () => {
+document.getElementById("createBtn").onclick = async e => {
+  const btn = e.currentTarget;
+  btn.disabled = true;
   try {
     const c = await api("/api/cases", {
       ...pin, label: document.getElementById("label").value,
@@ -26,7 +28,7 @@ document.getElementById("createBtn").onclick = async () => {
     document.getElementById("createBtn").disabled = true;
     document.getElementById("label").value = "";
     toast(`${c.id}: ${c.ambulance_id} dispatched`);
-  } catch (e) { toast(e.message); }
+  } catch (err) { fail(err); btn.disabled = !pin; }
 };
 
 document.getElementById("caseSel").onchange = e => {
@@ -42,13 +44,13 @@ document.getElementById("askBtn").onclick = async () => {
       patient_qr: document.getElementById("qr").value || null,
     });
     lastRecKey = "";
-  } catch (e) { toast(e.message); }
+  } catch (e) { fail(e); }
 };
 
-async function skip() { try { await api(`/api/cases/${selected}/skip-to-scene`, {}); } catch (e) { toast(e.message); } }
+async function skip() { try { await api(`/api/cases/${selected}/skip-to-scene`, {}); } catch (e) { fail(e); } }
 async function go(hid) {
   try { await api(`/api/cases/${selected}/assign`, { hospital_id: hid }); toast("Hospital pre-alerted. Patient on the way."); lastRecKey = ""; }
-  catch (e) { toast(e.message); }
+  catch (e) { fail(e); }
 }
 
 function fillOptions() {
@@ -75,7 +77,8 @@ function renderCaseSelect() {
   const html = S.cases.length
     ? S.cases.slice().reverse().map(c => `<option value="${c.id}" ${c.id === selected ? "selected" : ""}>${c.id} · ${c.source.toUpperCase()} · ${esc(c.label)} · ${STATUS_TEXT[c.status]}</option>`).join("")
     : `<option>No cases yet: create one above</option>`;
-  if (sel.innerHTML !== html) sel.innerHTML = html;
+  setHTML(sel, html);
+  if (selected) sel.value = selected;
 }
 
 function responderBlock(c) {
@@ -86,14 +89,14 @@ function responderBlock(c) {
     const r = S.responders.find(x => x.id === acc.responder_id);
     const st = { to_scene: `coming, ~${etaMin(r, acc.kind === "scene" ? c : S.hospitals.find(h => h.id === c.hospital_id)).toFixed(0)} min`,
                  at_scene: "at the scene now", to_facility: "going to the facility", at_facility: "waiting at the facility" }[r.status] || "handed over";
-    html += `<div class="option" style="margin-top:8px">🩺 <b>${esc(r.name)}</b> <span class="badge green">✓ verified</span> <span class="muted">${esc(r.role)} · ${st}</span>
+    html += `<div class="option">${ic("steth")} <b>${esc(r.name)}</b> <span class="badge green">Verified</span> <span class="muted">${esc(r.role)} · ${st}</span>
       ${c.responder_lead_min ? `<div class="muted">Reached ~${c.responder_lead_min.toFixed(0)} min before the ambulance</div>` : ""}</div>`;
   } else if (pending) {
-    html += `<div class="muted" style="margin-top:8px">🩺 Alarm sent to ${pending} verified responder(s), waiting for one to accept…</div>`;
+    html += `<div class="line muted">${ic("steth")}Alarm sent to ${pending} verified responder(s), waiting for one to accept…</div>`;
   }
   if (c.responder_report) {
     const rp = c.responder_report, v = rp.vitals || {};
-    html += `<div class="option" style="background:#f0fdf4">
+    html += `<div class="option report">
       <b>First-aid report from ${esc(rp.by)}</b>
       <div class="muted">${[v.pulse && `Pulse ${esc(v.pulse)}`, v.resp && `Resp ${esc(v.resp)}`, v.avpu && `AVPU ${esc(v.avpu)}`, v.bleed && `Bleeding ${esc(v.bleed)}`].filter(Boolean).join(" · ")}</div>
       ${rp.checklist.length ? `<div class="muted">✓ ${rp.checklist.map(esc).join(" · ✓ ")}</div>` : ""}
@@ -101,14 +104,14 @@ function responderBlock(c) {
   }
   if (c.patrol_id) {
     const p = S.patrols.find(x => x.id === c.patrol_id);
-    html += `<div class="muted" style="margin-top:4px">🚓 ${esc(p.id)}: ${p.case_id === c.id ? (p.status === "at_scene" ? "securing the scene" : "on the way to secure the scene") : "left the scene"}</div>`;
+    html += `<div class="line muted">${ic("shield")}${esc(p.id)}: ${p.case_id === c.id ? (p.status === "at_scene" ? "securing the scene" : "on the way to secure the scene") : "left the scene"}</div>`;
   }
   return html;
 }
 
 function renderStatus(c) {
   const el = document.getElementById("status");
-  if (!c) { el.innerHTML = ""; return; }
+  if (!c) { setHTML(el, empty("No case yet. Click the map, then create one.", "pin")); document.getElementById("askHint").hidden = false; return; }
   const a = S.ambulances.find(x => x.id === c.ambulance_id);
   let eta = "";
   if (c.status === "to_scene") eta = `ETA to scene ~${etaMin(a, c).toFixed(0)} min`;
@@ -116,53 +119,54 @@ function renderStatus(c) {
     const h = S.hospitals.find(x => x.id === c.hospital_id);
     eta = `ETA to ${esc(h.name)} ~${etaMin(a, h).toFixed(0)} min`;
   }
-  el.innerHTML = `
+  setHTML(el, `
     <div class="row"><b>${esc(a.id)}</b><span class="muted">${esc(a.crew)} · ${a.type} · ${esc(a.operator)}</span></div>
     <div class="row" style="margin-top:6px"><span class="badge blue">${STATUS_TEXT[c.status]}</span> ${sevBadge(c.severity)} ${zoneBadge(c)}
       ${c.patient_registered ? '<span class="badge amber">Registered patient</span>' : ""}</div>
     ${c.triage ? `<div class="muted" style="margin-top:4px">SOS triage: ${esc(c.triage.what)} · awake: ${esc(c.triage.conscious)} · heavy bleeding: ${esc(c.triage.bleeding)} · by ${esc(c.reporter)}</div>` : ""}
-    <div class="muted" style="margin-top:6px">${eta}</div>
+    <div class="big" style="margin-top:6px;font-size:20px">${eta}</div>
     ${responderBlock(c)}
-    ${c.status === "to_scene" ? '<button class="secondary small" style="margin-top:8px" onclick="skip()">Demo: skip to scene</button>' : ""}`;
+    ${c.status === "to_scene" ? '<button class="secondary small" style="margin-top:8px" onclick="skip()">Demo: skip to scene</button>' : ""}`);
   document.getElementById("askBtn").disabled = c.status !== "at_scene";
+  document.getElementById("askHint").hidden = c.status === "at_scene";
 }
 
 function renderRec(c) {
   const card = document.getElementById("recCard");
   const rec = c && c.recommendation;
-  if (!rec) { card.style.display = "none"; return; }
-  card.style.display = "block";
+  if (!rec) { card.hidden = true; return; }
+  card.hidden = false;
   const key = JSON.stringify([c.id, c.status, c.hospital_id, c.hospital_ack, rec.pick.hospital_id, rec.ranked.length, c.severity, c.case_type]);
   if (key === lastRecKey) return;
   lastRecKey = key;
   const canGo = c.status === "at_scene";
   const opt = (r, isPick, label) => `
     <div class="option ${isPick ? "pick" : ""} ${r.eligible || label ? "" : "no"}">
-      <div class="row"><span class="title">${isPick ? "✅ " : ""}${esc(r.name)}</span><span class="badge">${esc(r.tier)}</span>
+      <div class="row"><span class="title">${esc(r.name)}</span>${isPick ? `<span class="badge green">${ic("check")}QuickER pick</span>` : ""}<span class="badge">${esc(r.tier)}</span>
         ${r.designated ? '<span class="badge green">cashless</span>' : ""}</div>
       <div class="muted">${r.km} km · ~${r.eta_min.toFixed(0)} min
-        ${r.eligible ? "" : ` · <span class="bad">✗ ${r.problems.join(", ")}</span>`}
+        ${r.eligible ? "" : ` · <span class="bad">Can't take: ${r.problems.join(", ")}</span>`}
         ${r.notes.length ? ` · ${r.notes.join(", ")}` : ""}</div>
       ${canGo && (r.eligible || rec.stabilise_only || label) ? `<button class="${isPick ? "" : "secondary"} small" style="margin-top:6px" onclick="go('${r.hospital_id}')">${label || "Go here &amp; pre-alert"}</button>` : ""}
     </div>`;
   const others = rec.ranked.filter(r => r.hospital_id !== rec.pick.hospital_id).slice(0, 6);
   const st = rec.stabilise_option;
   document.getElementById("rec").innerHTML = `
-    ${rec.minutes_saved > 0 ? `<div class="saved"><div class="big">~${rec.minutes_saved.toFixed(0)} min saved</div>
+    ${rec.minutes_saved > 0 ? `<div class="note"><div class="big">~${rec.minutes_saved.toFixed(0)} min saved</div>
       <div class="muted">vs going to the nearest facility first</div></div>` : ""}
-    ${rec.stabilise_only ? '<div class="saved" style="background:#fff7ed;border-color:#fde3c4">⚠ Stabilise only: no hospital can fully treat this right now.</div>' : ""}
+    ${rec.stabilise_only ? '<div class="note warn">Stabilise only: no hospital can fully treat this right now.</div>' : ""}
     <div class="muted" style="margin-bottom:6px">${esc(rec.comparison)}</div>
     ${opt(rec.pick, true)}
-    ${st ? `<div class="saved" style="background:#eff6ff;border-color:#bfdbfe;margin-top:8px">⏱ <b>Golden-hour option</b>: proper care is ~${rec.pick.eta_min.toFixed(0)} min away (more than 60).
+    ${st ? `<div class="note info"><b>Golden-hour option</b>: proper care is ~${rec.pick.eta_min.toFixed(0)} min away (more than 60).
        Stabilise first at the nearest facility with a doctor on duty, then transfer.</div>${opt(st, false, "Go here to stabilise")}` : ""}
     <details><summary class="muted">Other facilities (${others.length})</summary>${others.map(r => opt(r, false)).join("")}</details>
-    ${c.hospital_id ? `<div class="muted" style="margin-top:8px">Going to <b>${esc(S.hospitals.find(h => h.id === c.hospital_id).name)}</b>${c.hospital_ack ? " · ✅ hospital ready" : " · waiting for hospital to acknowledge"}</div>` : ""}`;
+    ${c.hospital_id ? `<div class="muted" style="margin-top:8px">Going to <b>${esc(S.hospitals.find(h => h.id === c.hospital_id).name)}</b>${c.hospital_ack ? " · hospital ready" : " · waiting for hospital to acknowledge"}</div>` : ""}`;
 }
 
 function renderTimeline(c) {
-  document.getElementById("timeline").innerHTML = c
-    ? c.events.slice().reverse().map(e => `<li><span class="t">${e.sim_min.toFixed(0)} min</span>${esc(e.text)}</li>`).join("")
-    : "";
+  setHTML("timeline", c
+    ? c.events.slice().reverse().map(e => `<li><span class="t">${e.sim_min.toFixed(0)} min</span><span>${esc(e.text)}</span></li>`).join("")
+    : '<li class="muted">Events appear here once a case is created.</li>');
 }
 
 function renderMap(c) {

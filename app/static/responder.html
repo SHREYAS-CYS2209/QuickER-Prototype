@@ -3,36 +3,38 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QuickER · Good Samaritan responder</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c4162f'/%3E%3Cpath d='M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-  <div class="layout">
-    <div class="panel phone">
+<body class="split">
+  <main class="layout" id="main">
+    <div class="panel">
+      <h1 class="sr-only">Good Samaritan responder</h1>
+      <div id="alerts"></div>
       <div class="card">
-        <h2>🩺 Verified responder</h2>
-        <select id="who"></select>
+        <h2><i data-ic="steth"></i>Verified responder</h2>
+        <select id="who" aria-label="Sign in as responder (demo)"></select>
         <div id="profile" style="margin-top:8px"></div>
       </div>
-      <div id="alerts"></div>
-      <div class="card" id="missionCard" style="display:none">
-        <h2>🚨 Your case</h2>
+      <div class="card" id="missionCard" hidden>
+        <h2><i data-ic="siren"></i>Your case</h2>
         <div id="missionHead"></div>
         <div id="missionForm"></div>
       </div>
-      <div class="card">
-        <h2>⚖️ You are protected</h2>
-        <ul class="muted" style="padding-left:18px;margin:0">
+      <details class="card">
+        <summary>You are legally protected when you help</summary>
+        <ul class="muted">
           <li><b>Section 134A, Motor Vehicles Act</b>: a Good Samaritan giving emergency medical or non-medical care is not liable for injury or death caused by negligence while helping.</li>
           <li><b>Karnataka Good Samaritan and Medical Professional Act, 2016</b>: also protects medical professionals in emergencies.</li>
           <li><b>Parmanand Katara (Supreme Court, 1989)</b>: every doctor has a duty to give emergency aid.</li>
           <li>QuickER logs what you did as your evidence, and for Rah-Veer recognition.</li>
         </ul>
-      </div>
-      <div class="card"><h2>🏅 Your help log</h2><div id="log" class="muted">Nothing yet.</div></div>
+      </details>
+      <div class="card"><h2><i data-ic="award"></i>Your help log</h2><div id="log" class="muted"></div></div>
     </div>
-    <div id="map" class="map"></div>
-  </div>
+    <div id="map" class="map" role="region" aria-label="Map of you and nearby emergencies"></div>
+  </main>
   <script src="/static/vendor/leaflet/leaflet.js"></script>
   <script src="/static/common.js"></script>
   <script src="/static/responder.js"></script>

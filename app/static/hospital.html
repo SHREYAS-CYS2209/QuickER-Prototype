@@ -3,55 +3,58 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QuickER · Hospital</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c4162f'/%3E%3Cpath d='M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-  <div class="layout">
+<body class="split">
+  <main class="layout" id="main">
     <div class="panel">
+      <h1 class="sr-only">Hospital emergency room</h1>
       <div class="card">
-        <h2>🏥 Which hospital are you?</h2>
-        <select id="hospSel"></select>
+        <h2><i data-ic="hospital"></i>Which hospital are you?</h2>
+        <select id="hospSel" aria-label="Hospital"></select>
         <div id="hospInfo" style="margin-top:8px"></div>
       </div>
 
       <div class="card">
+        <h2><i data-ic="siren"></i>Incoming patients</h2>
+        <div id="incoming"></div>
+      </div>
+
+      <div class="card">
         <h2>Free beds (tap to update)</h2>
-        <div class="row" style="gap:28px">
-          <div><label>General / ER</label>
-            <div class="counter"><button class="secondary small" onclick="bed('beds_general',-1)">−</button>
-              <span class="n" id="bg">0</span><button class="secondary small" onclick="bed('beds_general',1)">+</button></div></div>
-          <div><label>ICU</label>
-            <div class="counter"><button class="secondary small" onclick="bed('beds_icu',-1)">−</button>
-              <span class="n" id="bi">0</span><button class="secondary small" onclick="bed('beds_icu',1)">+</button></div></div>
+        <div class="counters">
+          <div role="group" aria-label="General beds"><span class="label">General / ER</span>
+            <div class="counter"><button class="secondary" aria-label="One less general bed" onclick="bed('beds_general',-1)">−</button>
+              <span class="n" id="bg" role="status">0</span><button class="secondary" aria-label="One more general bed" onclick="bed('beds_general',1)">+</button></div></div>
+          <div role="group" aria-label="ICU beds"><span class="label">ICU</span>
+            <div class="counter"><button class="secondary" aria-label="One less ICU bed" onclick="bed('beds_icu',-1)">−</button>
+              <span class="n" id="bi" role="status">0</span><button class="secondary" aria-label="One more ICU bed" onclick="bed('beds_icu',1)">+</button></div></div>
         </div>
         <div class="muted" style="margin-top:8px">A bed is reserved automatically when an ambulance chooses this hospital.</div>
       </div>
 
       <div class="card">
-        <h2>🚨 Incoming patients</h2>
-        <div id="incoming" class="muted">None right now.</div>
-      </div>
-
-      <div class="card">
         <h2>Handed over</h2>
-        <div id="done" class="muted">None yet.</div>
+        <div id="done"></div>
       </div>
     </div>
-    <div id="map" class="map"></div>
-  </div>
+    <div id="map" class="map" role="region" aria-label="Map of this hospital and incoming ambulances"></div>
+  </main>
 
-  <div class="modal" id="bgModal">
-    <div class="box">
-      <h2 style="margin-top:0">🔓 Break glass: open emergency card</h2>
-      <p class="muted">Only for treating this patient now. Your ID, the time and your reason are written to a tamper-proof log, and the patient's family is notified.</p>
-      <label>Doctor ID</label><input id="docId" placeholder="e.g. DR-4521">
-      <label>Reason</label><textarea id="reason" rows="2" placeholder="e.g. Unconscious, need allergies before giving drugs"></textarea>
-      <div class="row" style="margin-top:12px"><button id="bgGo">Open card &amp; log access</button>
-        <button class="secondary" onclick="closeModal()">Cancel</button></div>
-      <div id="cardOut" style="margin-top:12px"></div>
-    </div>
-  </div>
+  <dialog id="bgModal" aria-labelledby="bgTitle">
+    <h2 id="bgTitle"><i data-ic="lock"></i>Break glass: open emergency card</h2>
+    <p class="muted">Only for treating this patient now. Your ID, the time and your reason are written to a tamper-evident log, and the patient's family is notified (simulated).</p>
+    <form id="bgForm" novalidate>
+      <label for="docId">Doctor ID (required)</label><input id="docId" autocomplete="off" required placeholder="e.g. DR-4521">
+      <label for="reason">Reason (required)</label><textarea id="reason" rows="2" required placeholder="e.g. Unconscious, need allergies before giving drugs"></textarea>
+      <div class="form-error" id="bgError" role="alert" hidden></div>
+      <div class="row" style="margin-top:12px"><button type="submit" id="bgGo">Open card &amp; log access</button></div>
+    </form>
+    <div id="cardOut"></div>
+    <button class="secondary block" style="margin-top:12px" onclick="closeModal()">Close</button>
+  </dialog>
 
   <script src="/static/vendor/leaflet/leaflet.js"></script>
   <script src="/static/common.js"></script>

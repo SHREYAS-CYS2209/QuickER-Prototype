@@ -38,6 +38,11 @@ Limits of this demo hosting:
 | `/police` | Traffic control room | Route alerts for critical/high cases, mark clearing / cleared |
 | `/audit` | Anyone | Hash-chained log of every emergency-card access + tamper demo |
 
+## UI notes
+- Works on phone and desktop widths. SOS can be held with mouse, touch or keyboard (Space / Enter).
+- Icons are inline SVG in `app/static/common.js`; colours are variables at the top of `style.css`.
+- Map markers differ by symbol as well as colour. Light theme only.
+
 ## Demo scripts
 The Overview page (`/`) has two step-by-step scripts: a city SOS and an expressway crash.
 

@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QuickER · Traffic police</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c4162f'/%3E%3Cpath d='M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-  <div class="layout">
+<body class="split">
+  <main class="layout" id="main">
     <div class="panel">
       <div class="card">
-        <h2>🚓 Traffic control room</h2>
+        <h1 style="font-size:18px">Traffic control room</h1>
         <div class="muted">Alerts arrive for critical and high-severity cases once the ambulance picks a hospital.
-          Send a unit to clear the route, then mark it cleared. QuickER records how fast each alert was handled.</div>
+          Send a unit to clear the route, then mark it cleared. QuickER records how fast each alert was handled. Map line: red = new, amber = clearing, green = cleared.</div>
       </div>
-      <div class="card"><h2>Active alerts</h2><div id="active" class="muted">No active alerts.</div></div>
-      <div class="card"><h2>NHAI highway patrol (expressway)</h2><div class="muted">Sent automatically to every expressway crash to block the lane and protect helpers from secondary crashes.</div><div id="patrols" style="margin-top:6px"></div></div>
-      <div class="card"><h2>Closed</h2><div id="closed" class="muted">None yet.</div></div>
+      <div class="card"><h2><i data-ic="siren"></i>Active alerts</h2><div id="active"></div></div>
+      <div class="card"><h2><i data-ic="shield"></i>NHAI highway patrol</h2><div class="muted">Sent automatically to every expressway crash to block the lane and protect helpers from secondary crashes.</div><div id="patrols" style="margin-top:6px"></div></div>
+      <div class="card"><h2>Closed</h2><div id="closed"></div></div>
     </div>
-    <div id="map" class="map"></div>
-  </div>
+    <div id="map" class="map" role="region" aria-label="Map of ambulance routes to clear"></div>
+  </main>
   <script src="/static/vendor/leaflet/leaflet.js"></script>
   <script src="/static/common.js"></script>
   <script src="/static/police.js"></script>

@@ -3,44 +3,47 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QuickER · Ambulance</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c4162f'/%3E%3Cpath d='M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-  <div class="layout">
+<body class="split">
+  <main class="layout map-first" id="main">
     <div class="panel">
+      <h1 class="sr-only">Ambulance crew and 112 dispatch</h1>
       <div class="card">
         <h2><span class="step">1</span> New 112 call</h2>
-        <div class="muted">Click the map to drop the accident location (city or expressway). The nearest free ambulance is sent: city 108 or NHAI toll-plaza ambulance.</div>
-        <label>Location name (optional)</label>
+        <div class="muted">Click or tap the map to drop the accident location (city or expressway). The nearest free ambulance is sent: city 108 or NHAI toll-plaza ambulance.</div>
+        <label for="label">Location name (optional)</label>
         <input id="label" placeholder="e.g. Silk Board junction">
         <div class="grid2">
-          <div><label>Caller says it is</label><select id="callSev"><option>critical</option><option selected>high</option><option>medium</option><option>low</option></select></div>
-          <div><label>If on expressway, going to</label><select id="callDir"><option value="1">Mysuru</option><option value="-1">Bengaluru</option></select></div>
+          <div><label for="callSev">Caller says it is</label><select id="callSev"><option value="critical">Critical</option><option value="high" selected>High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
+          <div><label for="callDir">If on expressway, going to</label><select id="callDir"><option value="1">Mysuru</option><option value="-1">Bengaluru</option></select></div>
         </div>
-        <div class="muted" id="pinText" style="margin:6px 0">No location picked yet.</div>
+        <div class="muted" id="pinText" role="status" style="margin:8px 0">No location picked yet.</div>
         <button id="createBtn" disabled>Create case &amp; dispatch</button>
       </div>
 
       <div class="card">
-        <h2>Active case</h2>
+        <h2><label for="caseSel" style="margin:0;font-size:16px;color:var(--ink)">Active case</label></h2>
         <select id="caseSel"></select>
         <div id="status" style="margin-top:10px"></div>
       </div>
 
       <div class="card" id="assessCard">
         <h2><span class="step">2</span> At scene: what's the case?</h2>
-        <label>Case type</label>
+        <label for="caseType">Case type</label>
         <select id="caseType"></select>
-        <label>Severity</label>
+        <label for="severity">Severity</label>
         <select id="severity"></select>
-        <label>Patient QR code (optional, from lock screen / card)</label>
+        <label for="qr">Patient QR code (optional, from lock screen / card)</label>
         <input id="qr" placeholder="e.g. QR-1003">
         <div class="muted" style="margin-top:4px">Demo QR codes: QR-1001 to QR-1004</div>
-        <div style="margin-top:10px"><button id="askBtn" disabled>Ask QuickER where to go</button></div>
+        <div style="margin-top:10px"><button class="block" id="askBtn" disabled>Ask QuickER where to go</button></div>
+        <div class="muted center" id="askHint" style="margin-top:6px">Available once the ambulance reaches the scene.</div>
       </div>
 
-      <div class="card" id="recCard" style="display:none">
+      <div class="card" id="recCard" hidden>
         <h2><span class="step">3</span> QuickER's recommendation</h2>
         <div id="rec"></div>
       </div>
@@ -50,8 +53,8 @@
         <ul class="timeline" id="timeline"></ul>
       </div>
     </div>
-    <div id="map" class="map"></div>
-  </div>
+    <div id="map" class="map" role="region" aria-label="Map: click to place a new case"></div>
+  </main>
 
   <script src="/static/vendor/leaflet/leaflet.js"></script>
   <script src="/static/common.js"></script>

@@ -3,46 +3,49 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QuickER · Access log</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23c4162f'/%3E%3Cpath d='M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <div class="layout wide">
+  <main class="layout wide" id="main">
     <div>
       <div class="card">
-        <h2>🔐 Break-glass access log (tamper-proof)</h2>
+        <h1>Break-glass access log (tamper-evident)</h1>
         <p class="muted">Every time a doctor opens a patient's emergency card, QuickER writes who, when, which case and why.
           Each entry carries the SHA-256 hash of the entry before it, like a mini blockchain. If anyone quietly edits an
           old entry, the chain breaks and the check below turns red. Real records stay in ABHA/ABDM: this log only proves who looked.</p>
         <div class="row">
-          <div id="verify" class="big"></div>
+          <div id="verify" role="status" style="font-size:18px"></div>
           <button class="secondary" id="tamper">Demo: secretly edit entry #0</button>
         </div>
       </div>
-      <div class="card" style="overflow-x:auto">
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="Access log table">
         <table>
-          <thead><tr><th>#</th><th>Time (UTC)</th><th>Doctor</th><th>Hospital</th><th>Case</th><th>Patient QR</th><th>Reason</th><th>Prev hash</th><th>Hash</th></tr></thead>
+          <caption class="sr-only">Every emergency card access, oldest first</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Time (UTC)</th><th scope="col">Doctor</th><th scope="col">Hospital</th><th scope="col">Case</th><th scope="col">Patient QR</th><th scope="col">Reason</th><th scope="col">Prev hash</th><th scope="col">Hash</th></tr></thead>
           <tbody id="rows"><tr><td colspan="9" class="muted">No access yet. Open an emergency card from the Hospital screen.</td></tr></tbody>
         </table>
       </div>
     </div>
-  </div>
+  </main>
   <script src="/static/vendor/leaflet/leaflet.js"></script>
   <script src="/static/common.js"></script>
   <script>
     header("/audit");
     document.getElementById("tamper").onclick = async () => {
       try { await api("/api/audit/tamper-demo", {}); toast("Entry #0 was edited without updating its hash."); load(); }
-      catch (e) { toast(e.message); }
+      catch (e) { fail(e); }
     };
     async function load() {
       const r = await api("/api/audit");
-      document.getElementById("verify").innerHTML = r.entries.length === 0 ? "" : r.verify.valid
-        ? '<span class="ok">✅ Chain intact: no entry has been changed</span>'
-        : `<span class="bad">❌ Tampering detected at entry #${r.verify.broken_at}</span>`;
-      if (r.entries.length) document.getElementById("rows").innerHTML = r.entries.map(e => `
+      document.getElementById("tamper").disabled = r.entries.length === 0;
+      setHTML("verify", r.entries.length === 0 ? '<span class="muted">Nothing to check yet.</span>' : r.verify.valid
+        ? `<span class="ok">${ic("check")} Chain intact: no entry has been changed</span>`
+        : `<span class="bad">${ic("alert")} Tampering detected at entry #${r.verify.broken_at}</span>`);
+      setHTML("rows", !r.entries.length ? '<tr><td colspan="9" class="muted">No access yet. Open an emergency card from the Hospital screen.</td></tr>' : r.entries.map(e => `
         <tr><td>${e.index}</td><td>${esc(e.time)}</td><td>${esc(e.actor)}</td><td>${esc(e.hospital)}</td><td>${esc(e.case_id)}</td>
-        <td>${esc(e.patient_qr)}</td><td>${esc(e.reason)}</td><td><code>${e.prev_hash.slice(0, 10)}…</code></td><td><code>${e.hash.slice(0, 10)}…</code></td></tr>`).join("");
+        <td>${esc(e.patient_qr)}</td><td>${esc(e.reason)}</td><td><code>${e.prev_hash.slice(0, 10)}…</code></td><td><code>${e.hash.slice(0, 10)}…</code></td></tr>`).join(""));
     }
     load(); setInterval(load, 2000);
     startPolling(() => {}, 2000);
