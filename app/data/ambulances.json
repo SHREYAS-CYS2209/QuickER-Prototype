@@ -1,0 +1,11 @@
+[
+  {"id": "KA01-AMB-101", "crew": "Ravi K. & Suma P.", "type": "ALS", "operator": "108", "lat": 12.9600, "lng": 77.6400},
+  {"id": "KA01-AMB-102", "crew": "Manju R. & Arif S.", "type": "BLS", "operator": "108", "lat": 12.9150, "lng": 77.6100},
+  {"id": "KA03-AMB-103", "crew": "Deepa N. & Kiran B.", "type": "ALS", "operator": "108", "lat": 13.0100, "lng": 77.5900},
+  {"id": "KA03-AMB-104", "crew": "Naveen G. & Latha M.", "type": "BLS", "operator": "108", "lat": 12.9700, "lng": 77.7200},
+  {"id": "KA05-AMB-105", "crew": "Prakash H. & Ayesha F.", "type": "ALS", "operator": "108", "lat": 12.8700, "lng": 77.6500},
+  {"id": "KA05-AMB-106", "crew": "Sunil T. & Revathi D.", "type": "BLS", "operator": "108", "lat": 12.9900, "lng": 77.5500},
+  {"id": "NHAI-AMB-SH", "crew": "Toll plaza crew (Sheshagirihalli)", "type": "BLS", "operator": "NHAI 1033", "lat": 12.8110, "lng": 77.4130},
+  {"id": "NHAI-AMB-GA", "crew": "Toll plaza crew (Gananguru)", "type": "BLS", "operator": "NHAI 1033", "lat": 12.4900, "lng": 76.8300},
+  {"id": "KA09-AMB-201", "crew": "Mohan S. & Kavya R.", "type": "ALS", "operator": "108", "lat": 12.3050, "lng": 76.6550}
+]

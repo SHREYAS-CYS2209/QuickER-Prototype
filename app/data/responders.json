@@ -1,0 +1,20 @@
+[
+  {"id": "R01", "name": "Dr. Ananya Rao", "role": "Doctor · Emergency medicine", "reg": "NMR ID KA-104233", "kit": ["trauma kit", "tourniquet"],
+   "mode": "static", "lat": 12.9180, "lng": 77.6380, "on_duty": true},
+  {"id": "R02", "name": "Priya S.", "role": "Nurse · ICU", "reg": "KNC RN-55102", "kit": ["first-aid kit"],
+   "mode": "static", "lat": 12.9300, "lng": 77.6200, "on_duty": true},
+  {"id": "R03", "name": "Dr. Imran K.", "role": "Doctor · General practice", "reg": "NMR ID KA-099812", "kit": ["AED", "first-aid kit"],
+   "mode": "static", "lat": 12.9750, "lng": 77.6050, "on_duty": true},
+  {"id": "R04", "name": "Meena J.", "role": "Nurse · Emergency", "reg": "KNC RN-61877", "kit": [],
+   "mode": "static", "lat": 12.9600, "lng": 77.7000, "on_duty": true},
+  {"id": "R05", "name": "Dr. Karthik V.", "role": "Doctor · Orthopaedics", "reg": "NMR ID KA-120045", "kit": ["trauma kit"],
+   "mode": "static", "lat": 13.0300, "lng": 77.5900, "on_duty": false},
+  {"id": "R06", "name": "Dr. Sneha M.", "role": "Doctor · Anaesthesia", "reg": "NMR ID KA-087761", "kit": ["trauma kit", "airway kit"],
+   "mode": "travelling", "s_km": 20, "dir": 1, "on_duty": true},
+  {"id": "R07", "name": "Joseph D.", "role": "Nurse · Emergency", "reg": "KNC RN-49920", "kit": ["first-aid kit", "tourniquet"],
+   "mode": "travelling", "s_km": 95, "dir": -1, "on_duty": true},
+  {"id": "R08", "name": "Dr. Farhan A.", "role": "Doctor · Surgery", "reg": "NMR ID KA-110394", "kit": ["trauma kit"],
+   "mode": "travelling", "s_km": 48, "dir": 1, "on_duty": true},
+  {"id": "R09", "name": "Dr. Lakshmi P.", "role": "Doctor · General practice (lives in Maddur)", "reg": "NMR ID KA-076540", "kit": ["first-aid kit"],
+   "mode": "static", "lat": 12.5900, "lng": 77.0500, "on_duty": true}
+]

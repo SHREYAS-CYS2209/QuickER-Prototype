@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuickER · Ambulance</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="panel">
+      <div class="card">
+        <h2><span class="step">1</span> New 112 call</h2>
+        <div class="muted">Click the map to drop the accident location (city or expressway). The nearest free ambulance is sent: city 108 or NHAI toll-plaza ambulance.</div>
+        <label>Location name (optional)</label>
+        <input id="label" placeholder="e.g. Silk Board junction">
+        <div class="grid2">
+          <div><label>Caller says it is</label><select id="callSev"><option>critical</option><option selected>high</option><option>medium</option><option>low</option></select></div>
+          <div><label>If on expressway, going to</label><select id="callDir"><option value="1">Mysuru</option><option value="-1">Bengaluru</option></select></div>
+        </div>
+        <div class="muted" id="pinText" style="margin:6px 0">No location picked yet.</div>
+        <button id="createBtn" disabled>Create case &amp; dispatch</button>
+      </div>
+
+      <div class="card">
+        <h2>Active case</h2>
+        <select id="caseSel"></select>
+        <div id="status" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card" id="assessCard">
+        <h2><span class="step">2</span> At scene: what's the case?</h2>
+        <label>Case type</label>
+        <select id="caseType"></select>
+        <label>Severity</label>
+        <select id="severity"></select>
+        <label>Patient QR code (optional, from lock screen / card)</label>
+        <input id="qr" placeholder="e.g. QR-1003">
+        <div class="muted" style="margin-top:4px">Demo QR codes: QR-1001 to QR-1004</div>
+        <div style="margin-top:10px"><button id="askBtn" disabled>Ask QuickER where to go</button></div>
+      </div>
+
+      <div class="card" id="recCard" style="display:none">
+        <h2><span class="step">3</span> QuickER's recommendation</h2>
+        <div id="rec"></div>
+      </div>
+
+      <div class="card">
+        <h2>Case timeline</h2>
+        <ul class="timeline" id="timeline"></ul>
+      </div>
+    </div>
+    <div id="map" class="map"></div>
+  </div>
+
+  <script src="/static/vendor/leaflet/leaflet.js"></script>
+  <script src="/static/common.js"></script>
+  <script src="/static/ambulance.js"></script>
+</body>
+</html>

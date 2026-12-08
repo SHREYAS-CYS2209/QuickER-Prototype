@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuickER · Overview</title>
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="panel">
+      <div class="card">
+        <h2>QuickER: the right help, the first time</h2>
+        <div class="muted">One SOS. QuickER sends the nearest ambulance (city 108 or NHAI toll-plaza), wakes the nearest
+          <b>verified doctor or nurse</b> if the ambulance is far, picks the hospital that can actually treat the patient,
+          pre-alerts it, and tells police to clear the way. On the expressway it also sends highway patrol.</div>
+      </div>
+      <div class="metrics" id="metrics"></div>
+      <div class="card">
+        <h2>Demo 1: city SOS (open each screen in its own tab)</h2>
+        <ol class="muted" style="padding-left:18px;margin:0">
+          <li><a href="/responder?r=R01" target="_blank">Good Samaritan</a> as Dr. Ananya (on duty, near HSR Layout).</li>
+          <li><a href="/user" target="_blank">User</a>: "Demo: HSR Layout", Road crash, awake: <b>No</b>. Hold SOS for 2 s.</li>
+          <li>Doctor's screen rings: Accept. She arrives minutes before the ambulance. Fill the checklist and vitals, then send the report.</li>
+          <li><a href="/ambulance" target="_blank">Ambulance</a>: skip to scene. The form is pre-filled from SOS; pick <b>Head injury</b> and ask QuickER. Press "Go here".</li>
+          <li><a href="/hospital?h=H03" target="_blank">Hospital</a> sees the doctor's report. <a href="/police" target="_blank">Police</a> clears the route.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Demo 2: expressway crash</h2>
+        <ol class="muted" style="padding-left:18px;margin:0">
+          <li><a href="/responder?r=R08" target="_blank">Good Samaritan</a> as Dr. Farhan, driving towards Mysuru.</li>
+          <li><a href="/user" target="_blank">User</a>: "Demo: Expressway near Maddur", towards Mysuru, heavy bleeding: <b>Yes</b>. Hold SOS.</li>
+          <li>Watch: the NHAI toll ambulance is ~30 min away, patrol goes to block the lane, and doctors on the <b>same side, behind the crash</b> are alerted first (no U-turn).</li>
+          <li>At scene the nearest centre (Maddur CHC) has <b>no doctor on duty</b>, so QuickER skips it and shows the minutes saved.</li>
+          <li>Try: on the <a href="/hospital?h=H15" target="_blank">Hospital</a> screen mark Mandya Medical College as "no doctor on duty" (trauma team busy), then ask again. Proper care is now over 60 min away, so QuickER offers the <b>golden-hour plan</b>: stabilise at Channapatna CHC. A nearby verified doctor is woken to help receive the patient there.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Legend</h2>
+        <div class="muted">🟢 hospital has beds · 🟠 low · 🔴 full · ⚫ no doctor on duty · 🚑 108 ambulance · 🚑(blue) NHAI toll ambulance · 🚓 highway patrol · 🩺 verified responder · ⚠️ open case · blue line = expressway</div>
+        <div class="muted" style="margin-top:6px">Assumptions (app/config.py): city ambulance = Bengaluru avg 16.6 km/h × 1.3; expressway 60 km/h; referral delay <span id="rd"></span> min; responder alarm if ambulance &gt; <span id="rt"></span> min away.</div>
+        <button class="secondary small" style="margin-top:10px" id="reset">Reset demo</button>
+      </div>
+    </div>
+    <div id="map" class="map"></div>
+  </div>
+  <script src="/static/vendor/leaflet/leaflet.js"></script>
+  <script src="/static/common.js"></script>
+  <script>
+    header("/");
+    const map = makeMap("map");
+    map.fitBounds([[13.06, 77.78], [12.28, 76.62]]);
+    document.getElementById("reset").onclick = async () => {
+      if (!window.confirm("Clear all cases, alerts and the access log?")) return;
+      await api("/api/reset", {}); toast("Demo reset");
+    };
+    const M = (v, k) => `<div class="metric"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+    startPolling(() => {
+      const m = S.metrics;
+      document.getElementById("rd").textContent = S.referral_delay_min;
+      document.getElementById("rt").textContent = S.responder_trigger_min;
+      document.getElementById("metrics").innerHTML =
+        M(m.cases, "cases") + M(m.sos, "SOS from users") + M(m.highway, "expressway cases") +
+        M(m.referrals_avoided, "re-referrals avoided") + M(m.avg_minutes_saved, "avg minutes saved") +
+        M(m.responder_accepts + "/" + m.responder_alerts, "responder accepts / alarms") +
+        M(m.responders_first, "doctor/nurse reached first") + M(m.avg_responder_lead_min ?? "–", "avg min before ambulance") +
+        M(m.avg_police_ack_min ?? "–", "avg min for police to act") + M(m.false_alarms, "false alarms cancelled") +
+        M(m.break_glass_opens, "emergency cards opened") + M(m.audit_valid ? "✅" : "❌", "access log intact");
+      map._layer.clearLayers();
+      drawAll(map);
+      for (const c of S.cases.filter(c => c.status !== "at_hospital" && c.status !== "cancelled"))
+        L.marker([c.lat, c.lng], { icon: icons.scene }).bindTooltip(`${c.id} · ${esc(c.label)}`).addTo(map._layer);
+    });
+  </script>
+</body>
+</html>

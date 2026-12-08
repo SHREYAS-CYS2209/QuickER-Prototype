@@ -1,0 +1,10 @@
+[
+  {"qr_id": "QR-1001", "blood_group": "B+", "allergies": ["Penicillin"], "conditions": ["Type 2 diabetes"],
+   "medications": ["Metformin 500 mg"], "emergency_contact": {"relation": "Mother", "phone": "+91 98XXX XX101"}},
+  {"qr_id": "QR-1002", "blood_group": "O-", "allergies": [], "conditions": ["Asthma"],
+   "medications": ["Salbutamol inhaler"], "emergency_contact": {"relation": "Brother", "phone": "+91 97XXX XX202"}},
+  {"qr_id": "QR-1003", "blood_group": "A+", "allergies": ["Sulfa drugs"], "conditions": ["Hypertension", "On blood thinners"],
+   "medications": ["Warfarin 5 mg", "Amlodipine 5 mg"], "emergency_contact": {"relation": "Spouse", "phone": "+91 99XXX XX303"}},
+  {"qr_id": "QR-1004", "blood_group": "AB+", "allergies": ["Latex"], "conditions": ["Epilepsy"],
+   "medications": ["Levetiracetam 500 mg"], "emergency_contact": {"relation": "Father", "phone": "+91 96XXX XX404"}}
+]
