@@ -17,6 +17,16 @@ python -m uvicorn app.main:app --reload
 ```
 Needs Python 3.9+. Internet is only needed for the map background (OpenStreetMap tiles); the map library is bundled.
 
+## Host it online (Render)
+1. Sign in at https://render.com with GitHub and give it access to this repo.
+2. **New > Blueprint**, pick this repo, then apply. Settings come from `render.yaml`.
+3. Open the `onrender.com` link that Render shows.
+
+Limits of this demo hosting:
+- Anyone with the link can use every screen, including reset. There is no login, so keep mock data only.
+- Everyone shares one demo state.
+- The free plan sleeps when idle: open the link a few minutes before a demo. State resets on sleep, restart or redeploy.
+
 ## Screens
 | URL | Who | What it does |
 |---|---|---|

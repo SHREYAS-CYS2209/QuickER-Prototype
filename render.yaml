@@ -1,0 +1,15 @@
+# Render setup (https://render.com): New > Blueprint > pick this repo.
+# Demo hosting only: no login, mock data, state is in memory.
+services:
+  - type: web
+    name: quicker-prototype
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    # Keep 1 worker: all state lives in memory, so extra workers would each show different data.
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
