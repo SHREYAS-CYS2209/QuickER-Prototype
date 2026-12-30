@@ -4,6 +4,9 @@
 
 Bengaluru + Bengaluru–Mysuru Expressway demo with mock data. Python (FastAPI) backend, plain HTML/JS screens with a Leaflet map.
 
+## Watch the explainer
+[QuickER in 3.5 minutes (video)](video/QuickER-explainer.mp4): animated scenarios, using mock data.
+
 ## Run it
 
 **Windows:** double-click `run.bat`, then open http://127.0.0.1:8000
